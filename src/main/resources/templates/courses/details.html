@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${course.title}">Курс</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/profile}">Мои курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Войти</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/register}">Регистрация</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/courses}">Назад к курсам</a>
+
+    <div class="alert success" th:if="${param.alreadyEnrolled != null}">
+        Вы уже записаны на этот курс.
+    </div>
+    <div class="alert error" th:if="${param.needsEnrollment != null}">
+        Сначала запишитесь на курс, а затем проходите уроки и тесты.
+    </div>
+
+    <section class="course-detail">
+        <div>
+            <p class="eyebrow" th:text="${course.level + ' уровень'}">Начальный уровень</p>
+            <h1 th:text="${course.title}">Название курса</h1>
+            <p th:text="${course.description}">Описание курса</p>
+            <div class="detail-meta">
+                <span th:text="${course.durationHours + ' часов'}">12 часов</span>
+                <span th:text="${#lists.size(course.lessons) + ' уроков'}">2 урока</span>
+                <span th:text="${#lists.size(quizzes) + ' тестов'}">1 тест</span>
+                <span th:text="${enrollmentCount + ' записей'}">0 записей</span>
+                <span sec:authorize="isAuthenticated()" th:if="${enrolled}"
+                      th:text="${#lists.size(completedLessonIds) + ' уроков пройдено'}">0 уроков пройдено</span>
+            </div>
+            <div class="action-row" sec:authorize="!isAuthenticated()">
+                <a class="button primary" th:href="@{/login}">Войти, чтобы записаться</a>
+                <a class="button secondary" th:href="@{/register}">Создать аккаунт</a>
+            </div>
+            <div class="action-row" sec:authorize="isAuthenticated()">
+                <span class="status-chip" th:if="${enrolled}">Вы уже записаны</span>
+                <form class="inline-form" th:if="${!enrolled}" th:action="@{/courses/{id}/enroll(id=${course.id})}" method="post">
+                    <button class="button primary" type="submit">Записаться на курс</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact">
+        <div class="section-header">
+            <p class="eyebrow">Программа</p>
+            <h2>Уроки курса</h2>
+        </div>
+        <ol class="lesson-list">
+            <li th:each="lesson : ${course.lessons}">
+                <span th:text="${lesson.orderNumber}">1</span>
+                <div>
+                    <h3 th:text="${lesson.title}">Название урока</h3>
+                    <p th:text="${lesson.content}">Краткое описание урока</p>
+                    <div class="lesson-actions">
+                        <a class="button secondary" th:href="@{/lessons/{id}(id=${lesson.id})}">Открыть урок</a>
+                        <span class="status-chip" sec:authorize="isAuthenticated()"
+                              th:if="${enrolled and #lists.contains(completedLessonIds, lesson.id)}">Пройден</span>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    <section class="section compact">
+        <div class="section-header">
+            <p class="eyebrow">Проверка знаний</p>
+            <h2>Тесты курса</h2>
+        </div>
+
+        <section th:if="${#lists.isEmpty(quizzes)}" class="empty-state">
+            <h2>Тесты пока не добавлены</h2>
+            <p>После появления тестов их можно будет пройти прямо из курса.</p>
+        </section>
+
+        <ol th:if="${!#lists.isEmpty(quizzes)}" class="lesson-list">
+            <li th:each="quiz : ${quizzes}" th:with="latestAttempt=${latestQuizAttempts[quiz.id]}">
+                <span th:text="${quiz.orderNumber}">1</span>
+                <div>
+                    <h3 th:text="${quiz.title}">Проверка по Java</h3>
+                    <p th:text="${quiz.description}">Описание теста</p>
+                    <div class="detail-meta">
+                        <span th:text="${quiz.passingScorePercent + '% проходной балл'}">60% проходной балл</span>
+                        <span th:text="${#lists.size(quiz.questions) + ' вопросов'}">2 вопроса</span>
+                        <span sec:authorize="isAuthenticated()" th:if="${latestAttempt != null}"
+                              th:text="${'Последняя попытка: ' + latestAttempt.scorePercent + '%'}">Последняя попытка: 100%</span>
+                        <span sec:authorize="isAuthenticated()" th:if="${latestAttempt != null and latestAttempt.passed}">Тест пройден</span>
+                        <span sec:authorize="isAuthenticated()" th:if="${latestAttempt != null and !latestAttempt.passed}">Тест не пройден</span>
+                    </div>
+                    <div class="lesson-actions">
+                        <a class="button secondary" th:href="@{/quizzes/{id}(id=${quiz.id})}">Открыть тест</a>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </section>
+</main>
+</body>
+</html>

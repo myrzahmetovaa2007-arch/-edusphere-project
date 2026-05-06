@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Тест</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="${quiz != null} ? @{/admin/quizzes/{id}(id=${quiz.id})} : @{/admin/courses/{id}(id=${course.id})}">Назад</a>
+    <div class="page-title">
+        <p class="eyebrow" th:text="${course.title}">Курс</p>
+        <h1 th:text="${pageTitle}">Новый тест</h1>
+    </div>
+
+    <section class="form-shell">
+        <form class="form" th:action="${formAction}" th:object="${form}" method="post">
+            <label>
+                Название теста
+                <input type="text" th:field="*{title}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Ошибка</span>
+            </label>
+            <label>
+                Описание
+                <textarea th:field="*{description}" rows="5" required></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Ошибка</span>
+            </label>
+            <label>
+                Проходной балл в процентах
+                <input type="number" th:field="*{passingScorePercent}" min="1" max="100" required>
+                <span class="field-error" th:if="${#fields.hasErrors('passingScorePercent')}" th:errors="*{passingScorePercent}">Ошибка</span>
+            </label>
+            <label>
+                Порядок теста
+                <input type="number" th:field="*{orderNumber}" min="1" required>
+                <span class="field-error" th:if="${#fields.hasErrors('orderNumber')}" th:errors="*{orderNumber}">Ошибка</span>
+            </label>
+            <button class="button primary" type="submit" th:text="${submitLabel}">Сохранить тест</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

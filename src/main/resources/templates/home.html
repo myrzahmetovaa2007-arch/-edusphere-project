@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Платформа обучения</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/profile}">Мои курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Войти</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/register}">Регистрация</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow">Java web project</p>
+            <h1>Платформа обучения</h1>
+            <p>
+                Учебное веб-приложение для просмотра курсов, уроков, прогресса и тестов.
+                Сейчас уже работает регистрация пользователей, вход через базу данных H2
+                и стартовый каталог курсов.
+            </p>
+            <div class="actions">
+                <a class="button primary" th:href="@{/courses}">Открыть курсы</a>
+                <a class="button secondary" th:href="@{/login}">Войти в систему</a>
+            </div>
+        </div>
+        <div class="hero-panel" aria-label="Статистика платформы">
+            <div>
+                <strong th:text="${#lists.size(courses)}">3</strong>
+                <span>курса</span>
+            </div>
+            <div>
+                <strong>H2</strong>
+                <span>учебная база</span>
+            </div>
+            <div>
+                <strong>Spring</strong>
+                <span>backend</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <p class="eyebrow">Каталог</p>
+            <h2>Стартовые курсы</h2>
+        </div>
+        <div class="course-grid">
+            <article class="course-card" th:each="course : ${courses}">
+                <div class="course-meta">
+                    <span th:text="${course.level}">Начальный</span>
+                    <span th:text="${course.durationHours + ' ч'}">12 ч</span>
+                </div>
+                <h3 th:text="${course.title}">Основы Java</h3>
+                <p th:text="${course.description}">Описание курса</p>
+                <a th:href="@{/courses/{id}(id=${course.id})}">Подробнее</a>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>

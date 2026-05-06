@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Админ-панель</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="page-title">
+        <p class="eyebrow">Управление</p>
+        <h1>Админ-панель</h1>
+        <p>Управляйте курсами, уроками и тестами платформы.</p>
+    </div>
+
+    <div class="alert success" th:if="${param.courseDeleted != null}">
+        Курс удален.
+    </div>
+
+    <div class="toolbar">
+        <a class="button primary" th:href="@{/admin/courses/new}">Создать курс</a>
+    </div>
+
+    <section class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Курс</th>
+                <th>Уровень</th>
+                <th>Длительность</th>
+                <th>Уроки</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="course : ${courses}">
+                <td th:text="${course.title}">Основы Java</td>
+                <td th:text="${course.level}">Начальный</td>
+                <td th:text="${course.durationHours + ' ч'}">12 ч</td>
+                <td th:text="${#lists.size(course.lessons)}">2</td>
+                <td>
+                    <div class="stack-actions">
+                        <a th:href="@{/admin/courses/{id}(id=${course.id})}">Управлять</a>
+                        <a th:href="@{/admin/courses/{id}/edit(id=${course.id})}">Редактировать</a>
+                        <a th:href="@{/courses/{id}(id=${course.id})}">Публичная страница</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

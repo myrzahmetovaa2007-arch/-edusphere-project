@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-box">
+        <a class="back-link" th:href="@{/}">На главную</a>
+        <h1>Вход в систему</h1>
+        <p>Авторизация работает через пользователей, сохраненных в базе данных. Для входа используйте email и пароль.</p>
+
+        <div class="alert error" th:if="${param.error != null}">
+            Неверный логин или пароль.
+        </div>
+        <div class="alert success" th:if="${param.registered != null}">
+            Регистрация завершена. Теперь можно войти в систему.
+        </div>
+        <div class="alert success" th:if="${param.logout != null}">
+            Вы вышли из системы.
+        </div>
+
+        <form class="form" th:action="@{/login}" method="post">
+            <label>
+                Email
+                <input type="text" name="username" autocomplete="username" required>
+            </label>
+            <label>
+                Пароль
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button class="button primary" type="submit">Войти</button>
+        </form>
+
+        <div class="demo-users">
+            <strong>Тестовые пользователи</strong>
+            <span>student@platform.local / student123</span>
+            <span>admin@platform.local / admin123</span>
+        </div>
+
+        <div class="auth-links">
+            <span>Нет аккаунта?</span>
+            <a th:href="@{/register}">Зарегистрироваться</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${lesson.title}">Урок</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/profile}">Мои курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Войти</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/register}">Регистрация</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/courses/{id}(id=${lesson.course.id})}">Назад к курсу</a>
+
+    <div class="alert success" th:if="${param.completed != null}">
+        Урок отмечен как пройденный. Прогресс в профиле обновлен.
+    </div>
+    <div class="alert success" th:if="${param.alreadyCompleted != null}">
+        Этот урок уже был отмечен как пройденный.
+    </div>
+
+    <section class="lesson-page">
+        <div class="lesson-header">
+            <p class="eyebrow" th:text="${lesson.course.title}">Курс</p>
+            <h1 th:text="${lesson.title}">Название урока</h1>
+        </div>
+
+        <div class="lesson-body">
+            <p th:text="${lesson.content}">
+                Содержимое урока.
+            </p>
+        </div>
+
+        <div class="action-row" sec:authorize="!isAuthenticated()">
+            <a class="button primary" th:href="@{/login}">Войти, чтобы сохранять прогресс</a>
+        </div>
+
+        <div class="action-row" sec:authorize="isAuthenticated()" th:if="${!enrolled}">
+            <a class="button primary" th:href="@{/courses/{id}(id=${lesson.course.id})}">Сначала записаться на курс</a>
+        </div>
+
+        <div class="action-row" sec:authorize="isAuthenticated()" th:if="${enrolled}">
+            <span class="status-chip" th:if="${completed}">Урок уже пройден</span>
+            <form class="inline-form" th:if="${!completed}" th:action="@{/lessons/{id}/complete(id=${lesson.id})}" method="post">
+                <button class="button primary" type="submit">Отметить как пройденный</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Урок</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/admin/courses/{id}(id=${course.id})}">Назад к курсу</a>
+    <div class="page-title">
+        <p class="eyebrow" th:text="${course.title}">Курс</p>
+        <h1 th:text="${pageTitle}">Новый урок</h1>
+    </div>
+
+    <section class="form-shell">
+        <form class="form" th:action="${formAction}" th:object="${form}" method="post">
+            <label>
+                Название урока
+                <input type="text" th:field="*{title}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Ошибка</span>
+            </label>
+            <label>
+                Содержание урока
+                <textarea th:field="*{content}" rows="8" required></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Ошибка</span>
+            </label>
+            <label>
+                Ссылка на видео
+                <input type="text" th:field="*{videoUrl}" placeholder="https://...">
+                <span class="field-error" th:if="${#fields.hasErrors('videoUrl')}" th:errors="*{videoUrl}">Ошибка</span>
+            </label>
+            <label>
+                Порядок урока
+                <input type="number" th:field="*{orderNumber}" min="1" required>
+                <span class="field-error" th:if="${#fields.hasErrors('orderNumber')}" th:errors="*{orderNumber}">Ошибка</span>
+            </label>
+            <button class="button primary" type="submit" th:text="${submitLabel}">Сохранить урок</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

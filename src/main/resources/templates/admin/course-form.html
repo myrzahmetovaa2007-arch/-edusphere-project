@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Курс</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="${course != null} ? @{/admin/courses/{id}(id=${course.id})} : @{/admin}">Назад</a>
+    <div class="page-title">
+        <p class="eyebrow">Курс</p>
+        <h1 th:text="${pageTitle}">Новый курс</h1>
+    </div>
+
+    <section class="form-shell">
+        <form class="form" th:action="${formAction}" th:object="${form}" method="post">
+            <label>
+                Название курса
+                <input type="text" th:field="*{title}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Ошибка</span>
+            </label>
+            <label>
+                Описание
+                <textarea th:field="*{description}" rows="6" required></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Ошибка</span>
+            </label>
+            <label>
+                Уровень
+                <input type="text" th:field="*{level}" placeholder="Начальный / Средний / Продвинутый" required>
+                <span class="field-error" th:if="${#fields.hasErrors('level')}" th:errors="*{level}">Ошибка</span>
+            </label>
+            <label>
+                Длительность в часах
+                <input type="number" th:field="*{durationHours}" min="1" required>
+                <span class="field-error" th:if="${#fields.hasErrors('durationHours')}" th:errors="*{durationHours}">Ошибка</span>
+            </label>
+            <button class="button primary" type="submit" th:text="${submitLabel}">Сохранить</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

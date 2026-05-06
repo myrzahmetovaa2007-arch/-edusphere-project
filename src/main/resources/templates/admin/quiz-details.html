@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${quiz.title}">Тест</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/admin/courses/{id}(id=${quiz.course.id})}">Назад к курсу</a>
+
+    <div class="alert success" th:if="${param.created != null}">Тест создан.</div>
+    <div class="alert success" th:if="${param.updated != null}">Тест обновлен.</div>
+    <div class="alert success" th:if="${param.questionCreated != null}">Вопрос создан.</div>
+    <div class="alert success" th:if="${param.questionUpdated != null}">Вопрос обновлен.</div>
+    <div class="alert success" th:if="${param.questionDeleted != null}">Вопрос удален.</div>
+
+    <section class="course-detail">
+        <div>
+            <p class="eyebrow" th:text="${quiz.course.title}">Курс</p>
+            <h1 th:text="${quiz.title}">Проверка по Java</h1>
+            <p th:text="${quiz.description}">Описание теста</p>
+            <div class="detail-meta">
+                <span th:text="${quiz.passingScorePercent + '% проходной балл'}">60% проходной балл</span>
+                <span th:text="${#lists.size(quiz.questions) + ' вопросов'}">2 вопроса</span>
+                <span th:text="${attemptCount + ' попыток'}">0 попыток</span>
+            </div>
+            <div class="action-row">
+                <a class="button primary" th:href="@{/admin/quizzes/{id}/edit(id=${quiz.id})}">Редактировать тест</a>
+                <a class="button secondary" th:href="@{/admin/quizzes/{id}/questions/new(id=${quiz.id})}">Добавить вопрос</a>
+                <a class="button secondary" th:href="@{/quizzes/{id}(id=${quiz.id})}">Публичная страница</a>
+                <form class="inline-form" th:action="@{/admin/quizzes/{id}/delete(id=${quiz.id})}" method="post">
+                    <button class="button danger" type="submit">Удалить тест</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact">
+        <div class="section-header">
+            <p class="eyebrow">Вопросы</p>
+            <h2>Содержимое теста</h2>
+        </div>
+
+        <section th:if="${#lists.isEmpty(quiz.questions)}" class="empty-state">
+            <h2>Вопросов пока нет</h2>
+            <p>Добавьте хотя бы один вопрос, чтобы тест можно было пройти.</p>
+            <a class="button primary" th:href="@{/admin/quizzes/{id}/questions/new(id=${quiz.id})}">Создать вопрос</a>
+        </section>
+
+        <div th:if="${!#lists.isEmpty(quiz.questions)}" class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Порядок</th>
+                    <th>Вопрос</th>
+                    <th>Правильный ответ</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="question : ${quiz.questions}">
+                    <td th:text="${question.orderNumber}">1</td>
+                    <td>
+                        <strong th:text="${question.text}">Текст вопроса</strong>
+                        <div class="cell-note">A: <span th:text="${question.optionA}">Вариант A</span></div>
+                        <div class="cell-note">B: <span th:text="${question.optionB}">Вариант B</span></div>
+                        <div class="cell-note">C: <span th:text="${question.optionC}">Вариант C</span></div>
+                        <div class="cell-note">D: <span th:text="${question.optionD}">Вариант D</span></div>
+                    </td>
+                    <td th:text="${question.getOptionByNumber(question.correctOption)}">Правильный вариант</td>
+                    <td>
+                        <div class="stack-actions">
+                            <a th:href="@{/admin/questions/{id}/edit(id=${question.id})}">Редактировать</a>
+                            <form class="inline-form" th:action="@{/admin/questions/{id}/delete(id=${question.id})}" method="post">
+                                <button class="link-button danger-text" type="submit">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

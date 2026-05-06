@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-box">
+        <a class="back-link" th:href="@{/}">На главную</a>
+        <h1>Регистрация</h1>
+        <p>Создайте аккаунт студента, чтобы дальше добавить запись на курсы, прогресс и тесты.</p>
+
+        <form class="form" th:action="@{/register}" th:object="${form}" method="post">
+            <label>
+                Имя
+                <input type="text" th:field="*{name}" autocomplete="name" required>
+                <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Ошибка</span>
+            </label>
+            <label>
+                Email
+                <input type="email" th:field="*{email}" autocomplete="email" required>
+                <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Ошибка</span>
+            </label>
+            <label>
+                Пароль
+                <input type="password" th:field="*{password}" autocomplete="new-password" required>
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Ошибка</span>
+            </label>
+            <label>
+                Подтверждение пароля
+                <input type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Ошибка</span>
+            </label>
+            <button class="button primary" type="submit">Создать аккаунт</button>
+        </form>
+
+        <div class="auth-links">
+            <span>Уже есть аккаунт?</span>
+            <a th:href="@{/login}">Войти</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

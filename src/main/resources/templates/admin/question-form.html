@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Вопрос</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/admin/quizzes/{id}(id=${quiz.id})}">Назад к тесту</a>
+    <div class="page-title">
+        <p class="eyebrow" th:text="${quiz.title}">Тест</p>
+        <h1 th:text="${pageTitle}">Новый вопрос</h1>
+    </div>
+
+    <section class="form-shell">
+        <form class="form" th:action="${formAction}" th:object="${form}" method="post">
+            <label>
+                Текст вопроса
+                <textarea th:field="*{text}" rows="4" required></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('text')}" th:errors="*{text}">Ошибка</span>
+            </label>
+            <label>
+                Вариант A
+                <input type="text" th:field="*{optionA}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('optionA')}" th:errors="*{optionA}">Ошибка</span>
+            </label>
+            <label>
+                Вариант B
+                <input type="text" th:field="*{optionB}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('optionB')}" th:errors="*{optionB}">Ошибка</span>
+            </label>
+            <label>
+                Вариант C
+                <input type="text" th:field="*{optionC}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('optionC')}" th:errors="*{optionC}">Ошибка</span>
+            </label>
+            <label>
+                Вариант D
+                <input type="text" th:field="*{optionD}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('optionD')}" th:errors="*{optionD}">Ошибка</span>
+            </label>
+            <label>
+                Номер правильного варианта
+                <input type="number" th:field="*{correctOption}" min="1" max="4" required>
+                <span class="field-error" th:if="${#fields.hasErrors('correctOption')}" th:errors="*{correctOption}">Ошибка</span>
+            </label>
+            <label>
+                Порядок вопроса
+                <input type="number" th:field="*{orderNumber}" min="1" required>
+                <span class="field-error" th:if="${#fields.hasErrors('orderNumber')}" th:errors="*{orderNumber}">Ошибка</span>
+            </label>
+            <button class="button primary" type="submit" th:text="${submitLabel}">Сохранить вопрос</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${quiz.title}">Тест</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/profile}">Мои курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Войти</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/register}">Регистрация</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/courses/{id}(id=${quiz.course.id})}">Назад к курсу</a>
+
+    <div class="alert success" th:if="${param.submitted != null}">
+        Тест отправлен. Последний результат показан ниже.
+    </div>
+    <div class="alert error" th:if="${param.unavailable != null}">
+        Этот тест пока недоступен: в нем нет вопросов.
+    </div>
+
+    <section class="course-detail">
+        <div>
+            <p class="eyebrow" th:text="${quiz.course.title}">Курс</p>
+            <h1 th:text="${quiz.title}">Проверка по Java</h1>
+            <p th:text="${quiz.description}">Описание теста</p>
+            <div class="detail-meta">
+                <span th:text="${quiz.passingScorePercent + '% проходной балл'}">60% проходной балл</span>
+                <span th:text="${#lists.size(quiz.questions) + ' вопросов'}">2 вопроса</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact" th:if="${latestAttempt != null}">
+        <div class="quiz-summary">
+            <div>
+                <p class="eyebrow">Последняя попытка</p>
+                <h2 th:text="${latestAttempt.scorePercent + '%'}">100%</h2>
+                <p th:text="${latestAttempt.correctAnswers + ' из ' + latestAttempt.totalQuestions + ' правильных ответов'}">
+                    2 из 2 правильных ответов
+                </p>
+            </div>
+            <div class="detail-meta">
+                <span th:text="${latestAttempt.passed ? 'Тест пройден' : 'Тест не пройден'}">Тест пройден</span>
+                <span th:text="${#temporals.format(latestAttempt.submittedAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 10:00</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact" sec:authorize="!isAuthenticated()">
+        <div class="empty-state">
+            <h2>Нужен вход в систему</h2>
+            <p>Авторизуйтесь, чтобы проходить тесты и сохранять результат.</p>
+            <div class="actions">
+                <a class="button primary" th:href="@{/login}">Войти</a>
+                <a class="button secondary" th:href="@{/register}">Регистрация</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact" sec:authorize="isAuthenticated()" th:if="${!enrolled}">
+        <div class="empty-state">
+            <h2>Сначала запишитесь на курс</h2>
+            <p>Тест доступен только студентам, которые записаны на этот курс.</p>
+            <a class="button primary" th:href="@{/courses/{id}(id=${quiz.course.id})}">Перейти к курсу</a>
+        </div>
+    </section>
+
+    <section class="section compact" sec:authorize="isAuthenticated()" th:if="${enrolled and #lists.isEmpty(quiz.questions)}">
+        <div class="empty-state">
+            <h2>В тесте пока нет вопросов</h2>
+            <p>Позже сюда можно будет вернуться и пройти проверку.</p>
+        </div>
+    </section>
+
+    <section class="section compact" sec:authorize="isAuthenticated()" th:if="${enrolled and !#lists.isEmpty(quiz.questions)}">
+        <div class="section-header">
+            <p class="eyebrow">Прохождение</p>
+            <h2>Ответьте на вопросы</h2>
+        </div>
+
+        <form class="form" th:action="@{/quizzes/{id}/submit(id=${quiz.id})}" method="post">
+            <div class="question-list">
+                <article class="question-card" th:each="question : ${quiz.questions}">
+                    <div class="question-head">
+                        <span th:text="${'Вопрос ' + question.orderNumber}">Вопрос 1</span>
+                        <strong th:text="${question.text}">Текст вопроса</strong>
+                    </div>
+                    <div class="option-list">
+                        <label class="option-row">
+                            <input type="radio" th:name="${'question-' + question.id}" value="1">
+                            <span th:text="${question.optionA}">Вариант A</span>
+                        </label>
+                        <label class="option-row">
+                            <input type="radio" th:name="${'question-' + question.id}" value="2">
+                            <span th:text="${question.optionB}">Вариант B</span>
+                        </label>
+                        <label class="option-row">
+                            <input type="radio" th:name="${'question-' + question.id}" value="3">
+                            <span th:text="${question.optionC}">Вариант C</span>
+                        </label>
+                        <label class="option-row">
+                            <input type="radio" th:name="${'question-' + question.id}" value="4">
+                            <span th:text="${question.optionD}">Вариант D</span>
+                        </label>
+                    </div>
+                </article>
+            </div>
+            <button class="button primary" type="submit">Отправить тест</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${course.title}">Управление курсом</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Learning Platform</a>
+    <nav class="nav">
+        <a th:href="@{/courses}">Курсы</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ-панель</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back-link" th:href="@{/admin}">Назад к админ-панели</a>
+
+    <div class="alert success" th:if="${param.created != null}">Курс создан.</div>
+    <div class="alert success" th:if="${param.updated != null}">Изменения курса сохранены.</div>
+    <div class="alert success" th:if="${param.lessonCreated != null}">Урок создан.</div>
+    <div class="alert success" th:if="${param.lessonUpdated != null}">Урок обновлен.</div>
+    <div class="alert success" th:if="${param.lessonDeleted != null}">Урок удален.</div>
+    <div class="alert success" th:if="${param.quizDeleted != null}">Тест удален.</div>
+
+    <section class="course-detail">
+        <div>
+            <p class="eyebrow">Управление курсом</p>
+            <h1 th:text="${course.title}">Название курса</h1>
+            <p th:text="${course.description}">Описание курса</p>
+            <div class="detail-meta">
+                <span th:text="${course.level}">Начальный</span>
+                <span th:text="${course.durationHours + ' ч'}">12 ч</span>
+                <span th:text="${#lists.size(course.lessons) + ' уроков'}">2 урока</span>
+                <span th:text="${#lists.size(quizzes) + ' тестов'}">1 тест</span>
+            </div>
+            <div class="action-row">
+                <a class="button primary" th:href="@{/admin/courses/{id}/edit(id=${course.id})}">Редактировать курс</a>
+                <a class="button secondary" th:href="@{/admin/courses/{id}/lessons/new(id=${course.id})}">Добавить урок</a>
+                <a class="button secondary" th:href="@{/admin/courses/{id}/quizzes/new(id=${course.id})}">Добавить тест</a>
+                <a class="button secondary" th:href="@{/courses/{id}(id=${course.id})}">Публичная страница</a>
+                <form class="inline-form" th:action="@{/admin/courses/{id}/delete(id=${course.id})}" method="post">
+                    <button class="button danger" type="submit">Удалить курс</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact">
+        <div class="section-header">
+            <p class="eyebrow">Уроки</p>
+            <h2>Программа курса</h2>
+        </div>
+
+        <section th:if="${#lists.isEmpty(course.lessons)}" class="empty-state">
+            <h2>Уроков пока нет</h2>
+            <p>Создайте первый урок, чтобы наполнить курс содержимым.</p>
+            <a class="button primary" th:href="@{/admin/courses/{id}/lessons/new(id=${course.id})}">Создать урок</a>
+        </section>
+
+        <div th:if="${!#lists.isEmpty(course.lessons)}" class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Порядок</th>
+                    <th>Урок</th>
+                    <th>Видео</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lesson : ${course.lessons}">
+                    <td th:text="${lesson.orderNumber}">1</td>
+                    <td>
+                        <strong th:text="${lesson.title}">Название урока</strong>
+                        <div class="cell-note" th:text="${lesson.content}">Описание урока</div>
+                    </td>
+                    <td th:text="${lesson.videoUrl != null and !lesson.videoUrl.isBlank() ? 'Есть' : 'Нет'}">Нет</td>
+                    <td>
+                        <div class="stack-actions">
+                            <a th:href="@{/lessons/{id}(id=${lesson.id})}">Открыть</a>
+                            <a th:href="@{/admin/lessons/{id}/edit(id=${lesson.id})}">Редактировать</a>
+                            <form class="inline-form" th:action="@{/admin/lessons/{id}/delete(id=${lesson.id})}" method="post">
+                                <button class="link-button danger-text" type="submit">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section compact">
+        <div class="section-header">
+            <p class="eyebrow">Тесты</p>
+            <h2>Проверка знаний</h2>
+        </div>
+
+        <section th:if="${#lists.isEmpty(quizzes)}" class="empty-state">
+            <h2>Тестов пока нет</h2>
+            <p>Добавьте тест, чтобы студент мог проверить знания после изучения курса.</p>
+            <a class="button primary" th:href="@{/admin/courses/{id}/quizzes/new(id=${course.id})}">Создать тест</a>
+        </section>
+
+        <div th:if="${!#lists.isEmpty(quizzes)}" class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Порядок</th>
+                    <th>Тест</th>
+                    <th>Проходной балл</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="quiz : ${quizzes}">
+                    <td th:text="${quiz.orderNumber}">1</td>
+                    <td>
+                        <strong th:text="${quiz.title}">Проверка по Java</strong>
+                        <div class="cell-note" th:text="${quiz.description}">Описание теста</div>
+                        <div class="cell-note" th:text="${#lists.size(quiz.questions) + ' вопросов'}">2 вопроса</div>
+                    </td>
+                    <td th:text="${quiz.passingScorePercent + '%'}">60%</td>
+                    <td>
+                        <div class="stack-actions">
+                            <a th:href="@{/admin/quizzes/{id}(id=${quiz.id})}">Управлять</a>
+                            <a th:href="@{/quizzes/{id}(id=${quiz.id})}">Открыть</a>
+                            <a th:href="@{/admin/quizzes/{id}/edit(id=${quiz.id})}">Редактировать</a>
+                            <form class="inline-form" th:action="@{/admin/quizzes/{id}/delete(id=${quiz.id})}" method="post">
+                                <button class="link-button danger-text" type="submit">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
